@@ -3,6 +3,8 @@ name: Deploy
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
   test:
@@ -19,8 +21,8 @@ jobs:
         with:
           node-version: 22
 
-      # ???
+      # Run clean install to ensure dependencies are installed correctly
       - run: npm ci
 
-      # ???
+      # Run test to ensure that the code is working as expected
       - run: npm test
