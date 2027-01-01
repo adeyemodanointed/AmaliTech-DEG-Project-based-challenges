@@ -49,7 +49,7 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       # Builds the Docker image and pushes it to Amazon ECR
-      - working-directory: dev-ops/DeployReady/app
+      - working-directory: dev-ops/DeployReady
         env:
           IMAGE: ${{ steps.ecr.outputs.registry }}/kora-api:${{ github.sha }}
         run: |
