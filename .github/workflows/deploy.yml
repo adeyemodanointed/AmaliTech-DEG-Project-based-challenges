@@ -21,10 +21,10 @@ jobs:
         with:
           node-version: 22
 
-      # Perform a clean install of dependencies
+      # Run clean install to ensure dependencies are installed correctly
       - run: npm ci
 
-      # Run tests
+      # Run test to ensure that the code is working as expected
       - run: npm test
   
   build:
