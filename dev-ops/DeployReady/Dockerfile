@@ -10,4 +10,4 @@ COPY app/ .
 
 USER node
 
-CMD ["node", "index.js"]
+CMD ["node", "missing.js"]
