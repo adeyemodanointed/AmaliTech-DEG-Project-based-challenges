@@ -14,7 +14,8 @@ start() {
       --log-opt awslogs-region=eu-north-1 \
       --log-opt awslogs-group=/kora/api \
       --log-opt awslogs-stream="${1##*:}" \
-      "$1"}
+      "$1"
+      }
 
 # Try /health up to 10 times
 healthy() {
