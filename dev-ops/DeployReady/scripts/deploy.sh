@@ -8,8 +8,13 @@ NAME=kora-api
 # Replace the running container with the given image
 start() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
-  docker run -d --name "$NAME" --restart unless-stopped -e PORT=3000 -p "80:3000" "$1"
-}
+  docker run -d --name "$NAME" --restart unless-stopped \
+      -e PORT=3000 -p "80:3000" \
+      --log-driver awslogs \
+      --log-opt awslogs-region=eu-north-1 \
+      --log-opt awslogs-group=/kora/api \
+      --log-opt awslogs-stream="${1##*:}" \
+      "$1"}
 
 # Try /health up to 10 times
 healthy() {
