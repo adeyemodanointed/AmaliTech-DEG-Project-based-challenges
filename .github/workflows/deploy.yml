@@ -3,6 +3,8 @@ name: Deploy
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
   test:
@@ -14,13 +16,42 @@ jobs:
       # Download the repository code onto the runner
       - uses: actions/checkout@v4
 
-      # Create node version to match production image
+      # Create node version to match production image - Node 22
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # ???
+      # Perform a clean install of dependencies
       - run: npm ci
 
-      # ???
+      # Run tests
       - run: npm test
+  
+  build:
+    needs: test # Waits for test job to complete before starting the build job
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      # Pulls the repository code onto the runner
+      - uses: actions/checkout@v4
+
+      # Configures the AWS credentials and region for the workflow
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+
+      # Logs in to Amazon ECR
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Builds the Docker image and pushes it to Amazon ECR
+      - working-directory: dev-ops/DeployReady/app
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/kora-api:${{ github.sha }}
+        run: |
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
